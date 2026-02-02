@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Valentine 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffe6f0, #ffd6e8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      z-index: 1;
+      max-width: 350px;
+      width: 90%;
+    }
+
+    h1, h2 {
+      margin-bottom: 20px;
+    }
+
+    .btns {
+      position: relative;
+      height: 120px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #yesBtn {
+      background: #ff4d88;
+      color: white;
+    }
+
+    #noBtn {
+      background: #aaa;
+      color: white;
+      position: absolute;
+      left: 50%;
+      top: 60%;
+      transform: translate(-50%, -50%);
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    .result {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<main class="card">
+
+  <!-- QUESTION -->
+  <section id="zone">
+    <h1>Adetutu 💖<br>Will you be my Valentine?</h1>
+
+    <div class="btns">
+      <button id="yesBtn">Yes 💕</button>
+      <button id="noBtn">No 🙃</button>
+    </div>
+
+    <div class="hint" id="hint">“No” seems a bit shy 😈</div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="result" id="result">
+    <h2>YAYYYY! 🎉🥰</h2>
+    <p>
+      Adetutu 💖,<br><br>
+      You just made my heart smile in the most beautiful way 😍<br><br>
+      Thank you for being my Valentine.<br>
+      I’m so grateful for you, and I can’t wait to create sweet memories with you 💫❤️
+    </p>
+  </section>
+
+  <!-- BACKGROUND MUSIC -->
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+</main>
+
+<script>
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const zone = document.getElementById("zone");
+  const result = document.getElementById("result");
+  const hint = document.getElementById("hint");
+
+  /* ---------- NO BUTTON DODGE (MOUSE + TOUCH) ---------- */
+  function moveNoButton() {
+    const maxX = window.innerWidth - noBtn.offsetWidth;
+    const maxY = window.innerHeight - noBtn.offsetHeight;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+
+  noBtn.addEventListener("mouseover", moveNoButton);
+  noBtn.addEventListener("touchstart", moveNoButton);
+
+  /* ---------- CONFETTI ---------- */
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  let confetti = [];
+
+  function resizeConfettiCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeConfettiCanvas();
+  window.addEventListener("resize", resizeConfettiCanvas);
+
+  function createConfetti() {
+    confetti = [];
+    for (let i = 0; i < 150; i++) {
+      confetti.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 50,
+        color: `hsl(${Math.random() * 360},100%,70%)`
+      });
+    }
+  }
+
+  function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach(p => {
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    updateConfetti();
+  }
+
+  function updateConfetti() {
+    confetti.forEach(p => {
+      p.y += Math.cos(p.d) + 2;
+      if (p.y > canvas.height) {
+        p.y = 0;
+        p.x = Math.random() * canvas.width;
+      }
+    });
+  }
+
+  function fullScreenConfetti() {
+    createConfetti();
+    setInterval(drawConfetti, 20);
+  }
+
+  /* ---------- YES CLICK ---------- */
+  yesBtn.addEventListener("click", () => {
+    zone.style.display = "none";
+    hint.style.display = "none";
+    result.style.display = "block";
+
+    resizeConfettiCanvas();
+    fullScreenConfetti();
+
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.5;
+    music.play();
+  });
+</script>
+
+</body>
+</html>
